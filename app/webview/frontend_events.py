@@ -60,11 +60,6 @@ SCRIPT = r"""
         selectRowFromCurrentScreen(Number(target.dataset.rowIndex));
         return;
       }
-      if (action === "return-unselect") {
-        toggleReturnSelection(target.dataset.loanId);
-        renderApp();
-        return;
-      }
       if (action === "select-batch") {
         const row = state.confirmation.batches[Number(target.dataset.rowIndex)];
         if (!row) return;

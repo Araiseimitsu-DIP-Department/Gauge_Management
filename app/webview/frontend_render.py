@@ -527,31 +527,22 @@ SCRIPT = r"""
       `;
     }
 
-    function renderReturnSelection(loans, selectedSize) {
-      const countLabel = loans.length ? `個別返却 ${loans.length}件` : "未選択";
-      const note = loans.length
-        ? "一括返却は、選択に関係なく表示中のすべてです。"
-        : "行をクリックして選びます。個別返却は選んだ行だけ、一括返却は表示中のすべてです。";
-      const chips = loans.map((row) => {
-        const label = returnLoanLabel(row);
-        const caseNo = String(row.case_no || "").trim();
-        return `<button type="button" class="return-selection-chip" data-action="return-unselect" data-loan-id="${escapeHtml(row.loan_id)}" title="選択を解除" aria-label="${escapeHtml(label)} の選択を解除"><span class="size">${escapeHtml(row.size || "")}</span>${caseNo ? `<span class="case">${escapeHtml(caseNo)}</span>` : ""}<span class="remove" aria-hidden="true">×</span></button>`;
-      }).join("");
+    function renderReturnSelection(count) {
+      const countLabel = count ? `個別返却 ${count}件` : "未選択";
+      const note = count
+        ? "再クリックで解除。一括は表示中の全件。"
+        : "行をクリックして選択。個別は選択分、一括は表示中の全件。";
       return `
         <div class="return-selection" aria-live="polite">
-          <div class="return-selection-head">
-            <span class="return-selection-count ${loans.length ? "is-selected" : ""}">${escapeHtml(countLabel)}</span>
-            <span class="return-selection-note">${escapeHtml(note)}</span>
-          </div>
-          ${chips ? `<div class="return-selection-items" title="${escapeHtml(selectedSize || "")}">${chips}</div>` : ""}
+          <span class="return-selection-count ${count ? "is-selected" : ""}">${countLabel}</span>
+          <span class="return-selection-note">${note}</span>
         </div>
       `;
     }
 
     function renderReturnScreen() {
       const s = state.return;
-      const selectedSize = selectedReturnSizeLabel();
-      const hasReturnSelection = selectedReturnLoanIds().length > 0;
+      const selectedCount = selectedReturnLoanIds().length;
       const returnCaseNote = getReturnCaseNoError();
       const hasReturnCaseNo = !returnCaseNote;
       return `
@@ -592,18 +583,18 @@ SCRIPT = r"""
                     <input class="field-control compact" maxlength="2" inputmode="numeric" pattern="[0-9]{1,2}" aria-invalid="${!hasReturnCaseNo}" aria-describedby="return-case-note" data-screen="return" data-field="caseNo" value="${escapeHtml(s.caseNo)}" placeholder="例：1、12" />
                   </div>
                   <div class="return-actions">
-                    <button class="btn return-one-action small ${hasReturnSelection ? "ready" : ""}" data-action="return-one" ${hasReturnSelection && hasReturnCaseNo ? "" : "disabled"} title="選んだ行だけ返却します">個別返却</button>
+                    <button class="btn return-one-action small ${selectedCount ? "ready" : ""}" data-action="return-one" ${selectedCount && hasReturnCaseNo ? "" : "disabled"} title="選んだ行だけ返却します">個別返却</button>
                     <button class="btn return-all-action small" data-action="return-all" ${s.loans.length && hasReturnCaseNo ? "" : "disabled"} title="表示中の一覧をすべて返却します。選択した行だけではありません。">一括返却</button>
                   </div>
                 </div>
-                ${renderReturnSelection(selectedReturnLoans(), selectedSize)}
+                ${renderReturnSelection(selectedCount)}
               </div>
               <div class="return-case-note" id="return-case-note" aria-live="polite">${escapeHtml(returnCaseNote)}</div>
               <div class="table-wrap operation-table return-targets">
                 ${renderTable(
                   s.loans,
-                  ["サイズ", "ケースNo"],
-                  (row) => [row.size || "", row.case_no || ""],
+                  ["サイズ", "貸出日", "ケースNo"],
+                  (row) => [row.size || "", formatDate(row.lent_on), row.case_no || ""],
                   s.selectedLoanIds,
                   (row) => row.loan_id
                 )}

@@ -81,15 +81,15 @@ assert.deepEqual(state.return.selectedLoanIds,[1,3]);
 let html = renderReturnScreen();
 assert.equal((html.match(/class="selected"/g)||[]).length,2);
 assert(html.includes('個別返却 2件'));
-assert(html.includes('>1.000</span>'));
-assert(html.includes('>3.000</span>'));
+assert(html.includes('data-row-index="0" class="selected"'));
+assert(html.includes('data-row-index="2" class="selected"'));
 selectRowFromCurrentScreen(0);
 assert.deepEqual(state.return.selectedLoanIds,[3]);
 html = renderReturnScreen();
 assert.equal((html.match(/class="selected"/g)||[]).length,1);
 assert(html.includes('個別返却 1件'));
-assert(html.includes('>3.000</span>'));
-assert(!html.includes('>1.000</span>'));
+assert(html.includes('data-row-index="2" class="selected"'));
+assert(html.includes('data-row-index="0" class=""'));
 """)
 
     def test_row_callbacks_receive_original_index_and_values_are_escaped(self):

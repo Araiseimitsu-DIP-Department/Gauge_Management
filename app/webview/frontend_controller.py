@@ -472,14 +472,6 @@ SCRIPT = r"""
       return size || caseNo;
     }
 
-    function selectedReturnSizeLabel() {
-      const loans = selectedReturnLoans();
-      if (!loans.length) return "未選択";
-      const labels = loans.map((row) => returnLoanLabel(row)).filter((label) => label);
-      if (loans.length === 1) return labels[0] || "";
-      return `${loans.length}件：${labels.join("、")}`;
-    }
-
     function hasReturnCaseNo() {
       return getReturnCaseNoError() === "";
     }
