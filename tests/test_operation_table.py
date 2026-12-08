@@ -104,6 +104,31 @@ assert(html.includes('&lt;見出し&gt;'));
 assert(!html.includes('<サイズ&>'));
 """)
 
+    def test_confirmation_checks_are_rendered_by_loan_id_and_reset_on_new_search(self):
+        self.run_script(r"""
+const rows = [
+  {loan_id:100, size:'1.170'},
+  {loan_id:101, size:'1.200'},
+];
+const s = state.confirmation;
+renderApp = () => {};
+invokeApi = async () => ({loans: rows});
+(async () => {
+  await refreshConfirmationSearch();
+  s.checkedLoanIds.add('101');
+  s.selectedLoanId = 100;
+  let html = renderConfirmationScreen();
+  assert.match(html, /<th>照合<\/th><th>サイズ<\/th>/);
+  assert.match(html, /data-confirmation-check="101"[^>]+ checked[^>]*><\/td><td>1.200<\/td>/);
+  assert.match(html, /data-row-index="0" class="selected"/);
+  rows.splice(0, 1);
+  await refreshConfirmationSearch(true);
+  assert.deepEqual([...s.checkedLoanIds], ['101']);
+  await refreshConfirmationSearch();
+  assert.equal(s.checkedLoanIds.size, 0);
+})().catch(error => { console.error(error); process.exitCode = 1; });
+""")
+
 
 if __name__ == "__main__":
     unittest.main()

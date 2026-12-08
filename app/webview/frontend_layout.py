@@ -46,7 +46,6 @@ LAYOUT_STYLES = r"""
     .lending-layout .size-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 8px; }
     .lending-layout .size-row { grid-template-columns: 18px minmax(0, 1fr); gap: 4px; }
     .lending-layout .size-index { font-size: 12px; }
-    .lending-layout .search-box { flex-basis: 180px !important; }
     .table-wrap, .lending-layout .table-wrap, .return-layout .table-wrap,
     body.return-active .return-layout .table-wrap {
       flex: 1 1 0; min-height: 100px; height: auto; max-height: none; margin-top: 8px !important;
@@ -76,7 +75,6 @@ LAYOUT_STYLES = r"""
     @media (max-width: 1150px) and (min-width: 901px) {
       .lending-layout { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
       .lending-layout .field-group.inline { grid-template-columns: 48px minmax(0, 1fr); }
-      .lending-layout select[data-field*="Machine"] { width: 76px !important; }
       .lending-layout .mini-readout { min-width: 72px; }
       .return-list-toolbar { grid-template-columns: 145px minmax(0, 1fr); }
       .return-list-toolbar .return-actions { justify-content: flex-end; }

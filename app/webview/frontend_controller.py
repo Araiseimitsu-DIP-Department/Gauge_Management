@@ -105,19 +105,18 @@ SCRIPT = r"""
       return state.options.returnMachinePrefixes || [];
     }
 
-    function renderTable(rows, headers, rowMapper, selectedValue, valueExtractor, indexOffset = 0) {
+    function renderTable(rows, headers, rowMapper, selectedValue, valueExtractor, leadingCell) {
       if (!rows || !rows.length) {
         return '<div class="empty-state">データがありません。</div>';
       }
       const head = headers.map((header) => `<th>${escapeHtml(header)}</th>`).join("");
-      const body = rows.map((row, localIndex) => {
-        const index = localIndex + indexOffset;
+      const body = rows.map((row, index) => {
         const rowValue = valueExtractor(row, index);
         const selected = Array.isArray(selectedValue)
           ? selectedValue.some((value) => String(value ?? "") === String(rowValue ?? ""))
           : String(selectedValue ?? "") === String(rowValue ?? "");
         const values = rowMapper(row, index).map((value) => `<td>${escapeHtml(value)}</td>`).join("");
-        return `<tr data-action="select-row" data-row-index="${index}" class="${rowClasses(selected)}">${values}</tr>`;
+        return `<tr data-action="select-row" data-row-index="${index}" class="${rowClasses(selected)}">${leadingCell ? leadingCell(row) : ""}${values}</tr>`;
       }).join("");
       return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
     }
@@ -224,11 +223,12 @@ SCRIPT = r"""
 
     function updateLoanEditMachinePreview() {
       const display = document.getElementById("loan-edit-machine");
-      if (!display) {
-        return;
-      }
-      if (!state.loanEditMachinePrefix || state.loanEditMachinePrefix === state.numberMachinePrefix) {
+      const suffix = document.getElementById("loan-edit-machine-suffix");
+      if (!display || !suffix) return;
+      suffix.disabled = !state.loanEditMachinePrefix || state.loanEditMachinePrefix === state.numberMachinePrefix;
+      if (suffix.disabled) {
         state.loanEditMachineSuffix = "";
+        suffix.value = "";
       }
       display.textContent = machineCode(state.loanEditMachinePrefix, state.loanEditMachineSuffix);
     }
@@ -339,9 +339,6 @@ SCRIPT = r"""
       if (screen === "loanEdit") {
         if (field === "prefix") {
           state.loanEditMachinePrefix = value;
-          if (!value || value === state.numberMachinePrefix) {
-            state.loanEditMachineSuffix = "";
-          }
           return;
         }
         if (field === "suffix") {
@@ -560,10 +557,15 @@ SCRIPT = r"""
       renderApp();
     }
 
-    async function refreshConfirmationSearch() {
+    async function refreshConfirmationSearch(preserveChecks = false) {
       const data = await invokeApi("search_confirmation_loans", { case_no: state.confirmation.caseNo });
-      state.confirmation.detailLoans = data.loans || [];
-      state.confirmation.selectedLoanId = null;
+      const s = state.confirmation;
+      s.detailLoans = data.loans || [];
+      const retainedChecks = preserveChecks
+        ? s.detailLoans.map((row) => String(row.loan_id)).filter((id) => s.checkedLoanIds.has(id))
+        : [];
+      s.checkedLoanIds = new Set(retainedChecks);
+      s.selectedLoanId = null;
       renderApp();
     }
 
@@ -633,6 +635,7 @@ SCRIPT = r"""
     function clearConfirmationForm() {
       state.confirmation.caseNo = "";
       state.confirmation.detailLoans = [];
+      state.confirmation.checkedLoanIds.clear();
       state.confirmation.selectedLoanId = null;
       state.confirmation.selectedBatchMachineCode = "";
       state.confirmation.selectedBatchReturnedOn = "";
@@ -668,12 +671,12 @@ SCRIPT = r"""
 
       state.modal = {
         html: `
-          <div class="modal-backdrop" data-action="close-modal">
-            <div class="modal" data-modal-stop>
+          <div class="modal-backdrop" data-modal-backdrop>
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loan-edit-title">
               <div class="card-inner">
                 <div class="modal-head">
-                  <h3>貸出編集</h3>
-                  <button class="modal-close" data-action="close-modal">×</button>
+                  <h3 id="loan-edit-title">貸出編集</h3>
+                  <button class="modal-close" data-action="close-modal" aria-label="閉じる">×</button>
                 </div>
                 <div class="field-group inline">
                   <div class="field-label">貸出日</div>

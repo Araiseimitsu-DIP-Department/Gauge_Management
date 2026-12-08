@@ -17,6 +17,11 @@ SCRIPT = r"""
         closeDialog(activeDialog && activeDialog.kind === "confirm" ? false : true);
         return;
       }
+      if (event.target.matches("[data-modal-backdrop]")) {
+        closeModal();
+        return;
+      }
+      if (event.target.closest("[data-confirmation-check]")) return;
       const target = event.target.closest("[data-action]");
       if (!target) return;
       const action = target.dataset.action;
@@ -189,7 +194,7 @@ SCRIPT = r"""
             if (!(await confirmDialog("個別確認", "選択した 1 件を確認済みにしますか？"))) return;
             setBusy("個別確認", "確認処理を実行しています...");
             await invokeApi("confirm_one", { loan_id: state.confirmation.selectedLoanId });
-            await refreshConfirmationSearch();
+            await refreshConfirmationSearch(true);
             await refreshConfirmationBatches();
             toast("完了", "確認が完了しました。");
             break;
@@ -382,6 +387,12 @@ SCRIPT = r"""
     document.addEventListener("change", (event) => {
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
+      if (target instanceof HTMLInputElement && target.hasAttribute("data-confirmation-check")) {
+        const id = target.dataset.confirmationCheck;
+        if (target.checked) state.confirmation.checkedLoanIds.add(id);
+        else state.confirmation.checkedLoanIds.delete(id);
+        return;
+      }
       const screen = target.dataset.screen;
       const field = target.dataset.field;
       if (!screen || !field) return;
@@ -440,13 +451,6 @@ SCRIPT = r"""
         }
         startApp();
       }, 100);
-    });
-
-    document.addEventListener("click", (event) => {
-      const modal = event.target.closest("[data-modal-stop]");
-      if (modal) {
-        event.stopPropagation();
-      }
     });
 
     document.addEventListener("keydown", (event) => {

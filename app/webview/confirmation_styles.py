@@ -54,18 +54,24 @@ CONFIRMATION_STYLES = r"""
     }
     .confirmation-screen .table-wrap th { font-size: 0.86em; }
     .confirmation-targets { position: relative; }
-    .confirmation-targets table { min-width: 370px; }
+    .confirmation-targets table { min-width: 400px; }
     .confirmation-targets > table { width: min(100%, var(--confirmation-single-table-width)); }
     .confirmation-targets .split-table-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .confirmation-targets .table-segment + .table-segment { border: 0; }
-    .confirmation-targets th:nth-child(1) { width: 18%; }
-    .confirmation-targets th:nth-child(2) { width: 18%; }
-    .confirmation-targets th:nth-child(3) { width: 20%; }
-    .confirmation-targets th:nth-child(4) { width: 26%; }
-    .confirmation-targets th:nth-child(5) { width: 18%; }
-    .confirmation-targets tbody td:first-child { font-weight: 700; }
-    .confirmation-targets tbody td:nth-child(2) { color: var(--color-text-secondary); }
-    .confirmation-targets tbody td:nth-child(2), .confirmation-targets tbody td:nth-child(3) {
+    .confirmation-targets th:first-child { width: 11%; }
+    .confirmation-targets th:first-child, .confirmation-targets td:first-child { text-align: center; }
+    .confirmation-targets input[type="checkbox"] {
+      width: 18px; height: 18px; margin: 0; vertical-align: middle; accent-color: var(--color-accent);
+      cursor: pointer;
+    }
+    .confirmation-targets th:nth-child(2) { width: 16%; }
+    .confirmation-targets th:nth-child(3) { width: 17%; }
+    .confirmation-targets th:nth-child(4) { width: 19%; }
+    .confirmation-targets th:nth-child(5) { width: 24%; }
+    .confirmation-targets th:nth-child(6) { width: 13%; }
+    .confirmation-targets tbody td:nth-child(2) { font-weight: 700; }
+    .confirmation-targets tbody td:nth-child(3) { color: var(--color-text-secondary); }
+    .confirmation-targets tbody td:nth-child(3), .confirmation-targets tbody td:nth-child(4) {
       white-space: normal; overflow-wrap: anywhere;
     }
     .confirmation-targets tbody td:last-child { font-size: 0.9em; }

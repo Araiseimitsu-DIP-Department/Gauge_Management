@@ -47,6 +47,7 @@ SCRIPT = r"""
       confirmation: {
         caseNo: "",
         detailLoans: [],
+        checkedLoanIds: new Set(),
         selectedLoanId: null,
         batches: [],
         selectedBatchMachineCode: "",
@@ -299,7 +300,7 @@ SCRIPT = r"""
       if (!root.firstElementChild) {
         root.innerHTML = `
           <div class="dialog-overlay">
-            <div class="dialog-card" data-modal-stop>
+            <div class="dialog-card">
               <div class="dialog-head">
                 <div class="dialog-mark notice">i</div>
                 <div>
@@ -478,7 +479,7 @@ SCRIPT = r"""
               </div>
               <div class="stack lending-search-panel">
                 <div class="field-row" ${s.searchMode === "size" ? "" : "hidden"}>
-                  <div class="field-group search-box" style="flex:1 1 260px;">
+                  <div class="field-group search-box">
                     <div class="field-label">サイズ検索</div>
                     <input class="field-control compact" data-screen="lending" data-field="searchSizePrefix" value="${escapeHtml(s.searchSizePrefix)}" placeholder="サイズ" ${s.searchMode === "size" ? "" : "disabled"} />
                   </div>
@@ -647,10 +648,12 @@ SCRIPT = r"""
               <div class="table-wrap operation-table confirmation-targets" style="margin-top:12px;">
                 ${renderTable(
                   s.detailLoans,
-                  ["サイズ", "ケースNo", "担当者", "返却日", "状態"],
+                  ["照合", "サイズ", "ケースNo", "担当者", "返却日", "状態"],
                   (row) => [row.size || "", row.case_no || "", row.staff_name || "", formatDate(row.returned_on), formatCompletionFlag(row.completion_flag)],
                   s.selectedLoanId,
-                  (row) => row.loan_id
+                  (row) => row.loan_id,
+                  (row) => `<td><input type="checkbox" data-confirmation-check="${escapeHtml(row.loan_id)}"
+                    aria-label="${escapeHtml(`サイズ ${row.size || ""} を照合`)}" ${s.checkedLoanIds.has(String(row.loan_id)) ? "checked" : ""} /></td>`
                 )}
               </div>
             </div>
